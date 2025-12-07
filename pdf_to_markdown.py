@@ -32,6 +32,38 @@ def check_marker_installed():
         print("\nNote: First run will download ~4GB of models")
         return False
 
+def check_and_confirm_models():
+    """Check if models exist, and if not, ask user to confirm download."""
+    from pathlib import Path
+    import os
+    
+    # Check common cache locations
+    cache_dir = Path.home() / '.cache' / 'marker'
+    
+    # Check if models already exist
+    if cache_dir.exists() and any(cache_dir.iterdir()):
+        return True
+    
+    # Models don't exist - warn user
+    print("\n" + "="*60)
+    print("FIRST RUN NOTICE")
+    print("="*60)
+    print("Marker needs to download ~4GB of ML models.")
+    print("This is a one-time download that will take 5-10 minutes.")
+    print(f"Models will be cached at: {cache_dir}")
+    print("\nNOTE: Models remain on disk after use.")
+    print("To delete later and free up space, run:")
+    print(f"  rm -rf {cache_dir}")
+    print("="*60)
+    
+    response = input("\nProceed with download? (yes/no): ").strip().lower()
+    
+    if response in ['yes', 'y']:
+        return True
+    else:
+        print("Download cancelled. Exiting.")
+        return False
+
 def convert_single_pdf(input_path, output_path=None):
     """Convert a single PDF to Markdown."""
     from marker.convert import convert_single_pdf
@@ -54,6 +86,10 @@ def convert_single_pdf(input_path, output_path=None):
     
     # Load models (cached after first run)
     print("Loading models (this may take a while on first run)...")
+
+    # Check for model download (before loading models)
+    if not check_and_confirm_models():
+        return False
     
     # Convert PDF
     try:
@@ -153,6 +189,26 @@ Examples:
     else:
         print(f"Error: Input path does not exist: {input_path}")
         sys.exit(1)
+
+    # Offer to clean up models
+    if success:
+        print("\n" + "="*60)
+        response = input("Delete cached models to free 4GB disk space? (yes/no): ").strip().lower()
+        
+        if response in ['yes', 'y']:
+            from pathlib import Path
+            import shutil
+            
+            cache_dir = Path.home() / '.cache' / 'marker'
+            if cache_dir.exists():
+                try:
+                    shutil.rmtree(cache_dir)
+                    print(f"✓ Deleted models at {cache_dir}")
+                    print("  (They will re-download if you run the script again)")
+                except Exception as e:
+                    print(f"✗ Could not delete models: {e}")
+        else:
+            print("Models retained for future conversions.")
     
     sys.exit(0 if success else 1)
 
