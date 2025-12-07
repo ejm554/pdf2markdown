@@ -12,9 +12,12 @@ A simple, user-friendly command-line tool for converting PDF documents to Markdo
 
 ## Installation
 
+> **⚠️ Note:** First run downloads ~4 GB of machine-learning models. Ensure you have adequate disk space and a stable internet connection. This is a one-time download that takes 5-10 minutes.
+
 ### Requirements
-- Python 3.9 or higher
-- ~4GB disk space (for ML models, downloaded on first run)
+- **~ 4 GB free disk space** (ML models, one-time download)
+- **8 GB+ RAM recommended** (4 GB minimum)
+- Stable internet connection (for first-time setup)
 
 ### Install
 
@@ -110,7 +113,7 @@ python pdf_to_markdown.py report.pdf final-report.md
 | GPU (CUDA) | ~0.5-2 seconds/page |
 | First run | +5-10 minutes (model download) |
 
-**Note:** Models are cached after first run. Subsequent conversions are much faster.
+**Note:** First run requires downloading ~4 GB of models (5-10 minutes). Models are cached at `~/.cache/marker/`. Subsequent conversions are much faster.
 
 ## Extending the Tool
 
@@ -185,21 +188,26 @@ result = subprocess.run(
 pip install marker-pdf
 ```
 
+**Slow first run**
+- Normal - models are being downloaded (~4 GB)
+- Subsequent runs will be much faster
+
 **"Out of memory" errors**
 - Process fewer pages at a time
 - Use `--max_pages` to limit conversion
 - Close other applications
 - Consider using CPU instead of GPU
 
+**"Download failed" or "Out of disk space"**
+- Ensure 5GB+ free disk space
+- Check internet connection is stable
+- Models download to `~/.cache/marker/` (Linux/Mac) or `%USERPROFILE%\.cache\marker\` (Windows)
+
 **Poor conversion quality**
 - Verify PDF isn't corrupted
 - For scanned PDFs, install Tesseract OCR
 - Try enabling `--force_ocr` option (requires code modification)
 - Check if PDF has selectable text
-
-**Slow first run**
-- Normal - models are being downloaded (~4GB)
-- Subsequent runs will be much faster
 
 ## Resources
 
